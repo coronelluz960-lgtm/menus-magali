@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi Lista de Menús</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #eaf8ff;
+    color: #24516a;
+}
+
+header {
+    background: #63c5ee;
+    color: white;
+    padding: 25px 20px;
+    text-align: center;
+    border-radius: 0 0 25px 25px;
+}
+
+header h1 {
+    font-size: 25px;
+}
+
+header p {
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+    padding: 20px;
+}
+
+.search {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: white;
+    font-size: 15px;
+    margin-bottom: 20px;
+    outline: none;
+    box-shadow: 0 3px 10px #c8e7f5;
+}
+
+.categories {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 15px;
+}
+
+.categories button {
+    border: none;
+    background: white;
+    color: #318bb5;
+    padding: 11px 15px;
+    border-radius: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.categories button.active {
+    background: #36b4e8;
+    color: white;
+}
+
+.section-title {
+    margin: 15px 0;
+    font-size: 20px;
+}
+
+.menu-card {
+    background: white;
+    border-radius: 15px;
+    padding: 16px;
+    margin-bottom: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 3px 10px #d0eaf5;
+}
+
+.menu-info h3 {
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.menu-info p {
+    color: #8aa7b5;
+    font-size: 13px;
+}
+
+.price {
+    color: #159acb;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.delete {
+    border: none;
+    background: #ffe7e7;
+    color: #e65c5c;
+    padding: 7px;
+    border-radius: 8px;
+    margin-top: 7px;
+    cursor: pointer;
+}
+
+.add-box {
+    background: white;
+    padding: 18px;
+    border-radius: 15px;
+    margin-top: 25px;
+    box-shadow: 0 3px 10px #d0eaf5;
+}
+
+.add-box h2 {
+    font-size: 19px;
+    margin-bottom: 15px;
+}
+
+.add-box input,
+.add-box select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #cce9f5;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    outline: none;
+    background: #f8fdff;
+}
+
+.add-button {
+    width: 100%;
+    background: #38b6e8;
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.add-button:hover {
+    background: #169bd1;
+}
+
+.empty {
+    text-align: center;
+    padding: 25px;
+    color: #8aa7b5;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #8aa7b5;
+    font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>☁️ Mi Lista de Menús</h1>
+    <p>Organiza tus comidas favoritas</p>
+</header>
+
+<div class="container">
+
+    <input
+        type="text"
+        id="search"
+        class="search"
+        placeholder="🔍 Buscar un menú..."
+        oninput="mostrarMenus()"
+    >
+
+    <div class="categories">
+        <button class="active" onclick="filtrar('Todos',this)">Todos</button>
+        <button onclick="filtrar('Desayunos',this)">Desayunos</button>
+        <button onclick="filtrar('Almuerzos',this)">Almuerzos</button>
+        <button onclick="filtrar('Cenas',this)">Cenas</button>
+        <button onclick="filtrar('Bebidas',this)">Bebidas</button>
+    </div>
+
+    <h2 class="section-title">🍽️ Mis menús</h2>
+
+    <div id="listaMenus"></div>
+
+    <div class="add-box">
+        <h2>➕ Agregar nuevo menú</h2>
+
+        <input
+            type="text"
+            id="nombre"
+            placeholder="Nombre del plato"
+        >
+
+        <input
+            type="text"
+            id="descripcion"
+            placeholder="Descripción del plato"
+        >
+
+        <input
+            type="number"
+            id="precio"
+            placeholder="Precio (S/)"
+            min="0"
+            step="0.01"
+        >
+
+        <select id="categoria">
+            <option value="Desayunos">Desayunos</option>
+            <option value="Almuerzos">Almuerzos</option>
+            <option value="Cenas">Cenas</option>
+            <option value="Bebidas">Bebidas</option>
+        </select>
+
+        <button class="add-button" onclick="agregarMenu()">
+            Agregar menú
+        </button>
+    </div>
+
+</div>
+
+<footer>
+    💙 Mi Lista de Menús © 2026
+</footer>
+
+<script>
+
+let menus = JSON.parse(localStorage.getItem("menus")) || [
+    {nombre:"Pan con huevo", descripcion:"Pan fresco con huevo", precio:5, categoria:"Desayunos"},
+    {nombre:"Arroz con pollo", descripcion:"Arroz verde con pollo", precio:12, categoria:"Almuerzos"},
+    {nombre:"Caldo de gallina", descripcion:"Caldo caliente tradicional", precio:10, categoria:"Cenas"},
+    {nombre:"Limonada", descripcion:"Bebida natural refrescante", precio:4, categoria:"Bebidas"}
+];
+
+let categoriaActual = "Todos";
+
+function guardar() {
+    localStorage.setItem("menus", JSON.stringify(menus));
+}
+
+function mostrarMenus() {
+    const lista = document.getElementById("listaMenus");
+    const busqueda = document.getElementById("search").value.toLowerCase();
+
+    lista.innerHTML = "";
+
+    const filtrados = menus.filter(menu => {
+        const coincideCategoria =
+            categoriaActual === "Todos" ||
+            menu.categoria === categoriaActual;
+
+        const coincideBusqueda =
+            menu.nombre.toLowerCase().includes(busqueda);
+
+        return coincideCategoria && coincideBusqueda;
+    });
+
+    if (filtrados.length === 0) {
+        lista.innerHTML = '<div class="empty">No se encontraron menús 💙</div>';
+        return;
+    }
+
+    filtrados.forEach(menu => {
+        const indice = menus.indexOf(menu);
+
+        lista.innerHTML += `
+            <div class="menu-card">
+                <div class="menu-info">
+                    <h3>🍴 ${escapar(menu.nombre)}</h3>
+                    <p>${escapar(menu.descripcion)}</p>
+                    <p>📌 ${escapar(menu.categoria)}</p>
+                    <button class="delete" onclick="eliminarMenu(${indice})">
+                        Eliminar
+                    </button>
+                </div>
+                <div class="price">
+                    S/ ${Number(menu.precio).toFixed(2)}
+                </div>
+            </div>
+        `;
+    });
+}
+
+function escapar(texto) {
+    return String(texto).replace(/[&<>"']/g, caracter => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[caracter]);
+}
+
+function filtrar(categoria, boton) {
+    categoriaActual = categoria;
+
+    document.querySelectorAll(".categories button")
+        .forEach(b => b.classList.remove("active"));
+
+    boton.classList.add("active");
+
+    mostrarMenus();
+}
+
+function agregarMenu() {
+    const nombre = document.getElementById("nombre").value.trim();
+    const descripcion = document.getElementById("descripcion").value.trim();
+    const precio = document.getElementById("precio").value;
+    const categoria = document.getElementById("categoria").value;
+
+    if (!nombre || !descripcion || precio === "" ||
+        !Number.isFinite(Number(precio)) || Number(precio) < 0) {
+        alert("Por favor, completa correctamente todos los campos.");
+        return;
+    }
+
+    menus.push({
+        nombre,
+        descripcion,
+        precio: Number(precio),
+        categoria
+    });
+
+    guardar();
+
+    document.getElementById("nombre").value = "";
+    document.getElementById("descripcion").value = "";
+    document.getElementById("precio").value = "";
+
+    categoriaActual = "Todos";
+    document.querySelectorAll(".categories button")
+        .forEach(b => b.classList.remove("active"));
+    document.querySelector(".categories button").classList.add("active");
+
+    mostrarMenus();
+
+    alert("¡Menú agregado correctamente! 💙");
+}
+
+function eliminarMenu(indice) {
+    if (confirm("¿Deseas eliminar este menú?")) {
+        menus.splice(indice, 1);
+        guardar();
+        mostrarMenus();
+    }
+}
+
+mostrarMenus();
+
+</script>
+
+</body>
+</html>
